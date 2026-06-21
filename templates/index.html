@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Web Proxy</title>
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff00ff;
+            --neon-purple: #8a2be2;
+            --bg-dark: #050510;
+            --panel-bg: rgba(10, 10, 25, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Animated multi-color dark gradient background */
+            background: linear-gradient(-45deg, #050510, #140b2e, #0a192f, #000000);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient animated background grid lines */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Header */
+        header {
+            background: rgba(5, 5, 16, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            z-index: 10;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.8), 
+                        0 0 20px rgba(0, 243, 255, 0.1);
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            min-width: max-content;
+            text-transform: uppercase;
+            filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.5));
+            animation: textPulse 2s infinite alternate;
+        }
+
+        @keyframes textPulse {
+            0% { filter: drop-shadow(0 0 5px rgba(0, 243, 255, 0.3)); }
+            100% { filter: drop-shadow(0 0 15px rgba(255, 0, 255, 0.6)); }
+        }
+
+        /* URL Input Bar */
+        .search-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Glowing Animated Border effect for input */
+        .search-container::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-purple), var(--neon-magenta));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 50px;
+        }
+
+        .search-container:focus-within {
+            border-color: transparent;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+            transform: scale(1.01);
+        }
+
+        .search-container:focus-within::before {
+            opacity: 1;
+            animation: borderSpin 3s linear infinite;
+        }
+
+        .search-icon {
+            padding-left: 20px;
+            color: var(--neon-cyan);
+            display: flex;
+            align-items: center;
+            filter: drop-shadow(0 0 5px var(--neon-cyan));
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            padding: 14px 20px;
+            color: #fff;
+            font-size: 1.05rem;
+            outline: none;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* High-tech Connect Button */
+        .btn-connect {
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-magenta));
+            border: none;
+            padding: 0 35px;
+            height: 100%;
+            align-self: stretch;
+            color: white;
+            font-weight: 800;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Button Shine Effect */
+        .btn-connect::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.5s ease;
+        }
+
+        .btn-connect:hover {
+            box-shadow: 0 0 20px var(--neon-magenta), inset 0 0 10px rgba(255,255,255,0.5);
+            text-shadow: 0 0 8px #fff;
+        }
+
+        .btn-connect:hover::after {
+            left: 150%;
+        }
+
+        /* Faux Browser Window */
+        .main-content {
+            flex-grow: 1;
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .browser-window {
+            width: 100%;
+            height: 100%;
+            background: var(--panel-bg);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8),
+                        0 0 30px rgba(0, 243, 255, 0.05);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .browser-header {
+            height: 40px;
+            background: rgba(0, 0, 0, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end; 
+            padding: 0 20px;
+        }
+
+        /* Holographic Fullscreen Button */
+        .fullscreen-btn {
+            background: transparent;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            color: var(--neon-cyan);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(0, 243, 255, 0.15);
+            color: #fff;
+            box-shadow: 0 0 15px var(--neon-cyan);
+            transform: scale(1.1);
+        }
+
+        /* Iframe Container */
+        .frame-container {
+            flex-grow: 1;
+            position: relative;
+            background-color: #ffffff; 
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Orbital Neon Loading Spinner */
+        .loader-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 16, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+
+        .loader {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .loader-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+        }
+
+        .loader-ring:nth-child(1) {
+            border-top-color: var(--neon-cyan);
+            animation: spinRing 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+
+        .loader-ring:nth-child(2) {
+            border-right-color: var(--neon-magenta);
+            animation: spinRing 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite reverse;
+            inset: 8px;
+            width: auto;
+            height: auto;
+        }
+
+        .loader-ring:nth-child(3) {
+            border-bottom-color: var(--neon-purple);
+            animation: spinRing 1s linear infinite;
+            inset: 16px;
+            width: auto;
+            height: auto;
+        }
+
+        .loading-text {
+            margin-top: 30px;
+            color: var(--neon-cyan);
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            animation: pulseText 1.5s ease-in-out infinite;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        @keyframes spinRing {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; text-shadow: 0 0 20px var(--neon-cyan); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Neon Proxy</div>
+        <form class="search-container" id="proxy-form">
+            <div class="search-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+            <input type="text" id="url-input" placeholder="Initiate Secure Connection (e.g., example.com)" autocomplete="off">
+            <button type="submit" class="btn-connect">Launch</button>
+        </form>
+    </header>
+
+    <div class="main-content">
+        <div class="browser-window">
+            <div class="browser-header">
+                <button id="fullscreen-btn" class="fullscreen-btn" title="Enter Fullscreen">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="frame-container">
+                <div class="loader-wrapper" id="loader">
+                    <div class="loader">
+                        <div class="loader-ring"></div>
+                        <div class="loader-ring"></div>
+                        <div class="loader-ring"></div>
+                    </div>
+                    <div class="loading-text">Bypassing Matrix</div>
+                </div>
+                <iframe id="proxy-frame" src="about:blank" title="Proxy Window" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('proxy-form');
+        const input = document.getElementById('url-input');
+        const iframe = document.getElementById('proxy-frame');
+        const loader = document.getElementById('loader');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+        // Initial setup - hide loader immediately on boot
+        loader.style.opacity = '0';
+        loader.style.visibility = 'hidden';
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            let url = input.value.trim();
+
+            if (!url) return;
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+
+            // Bring up the orbital loader
+            loader.style.visibility = 'visible';
+            loader.style.opacity = '1';
+            iframe.style.opacity = '0';
+
+            // Route through the Python backend
+            iframe.src = '/proxy?url=' + encodeURIComponent(url);
+            input.value = url; 
+        });
+
+        iframe.addEventListener('load', function() {
+            if (iframe.src !== "about:blank" && iframe.src !== window.location.href) {
+                // Fade out loader, fade in the iframe
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.visibility = 'hidden'; }, 500); // Wait for transition
+                iframe.style.opacity = '1';
+            }
+        });
+
+        // Fullscreen functionality specifically for the iframe
+        fullscreenBtn.addEventListener('click', function() {
+            if (iframe.requestFullscreen) {
+                iframe.requestFullscreen();
+            } else if (iframe.webkitRequestFullscreen) { /* Safari */
+                iframe.webkitRequestFullscreen();
+            } else if (iframe.msRequestFullscreen) { /* IE11 */
+                iframe.msRequestFullscreen();
+            }
+        });
+    </script>
+</body>
+</html>
